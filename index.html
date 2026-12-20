@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1017">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nido">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; manifest-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src ws: wss:; media-src 'self' blob: data:">
+<title>Pandi</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="auth" class="auth">
+ <div class="authArt">
+  <div class="logo big"><i><svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true">
+ <path d="M14 32a18 18 0 0 1 36 0" fill="none" stroke="#2dd4bf" stroke-width="4.5" stroke-linecap="round"/>
+ <circle cx="18.5" cy="21" r="7.5" fill="#161a24"/><circle cx="45.5" cy="21" r="7.5" fill="#161a24"/>
+ <ellipse cx="32" cy="36.5" rx="19" ry="17" fill="#fff"/>
+ <ellipse cx="24.6" cy="34.6" rx="5.2" ry="6.6" transform="rotate(32 24.6 34.6)" fill="#161a24"/>
+ <ellipse cx="39.4" cy="34.6" rx="5.2" ry="6.6" transform="rotate(-32 39.4 34.6)" fill="#161a24"/>
+ <circle cx="25.6" cy="33.4" r="1.9" fill="#fff"/><circle cx="38.4" cy="33.4" r="1.9" fill="#fff"/>
+ <path d="M29.2 42.2h5.6a1 1 0 0 1 .7 1.7l-2.8 2.6a1 1 0 0 1-1.4 0l-2.8-2.6a1 1 0 0 1 .7-1.7z" fill="#161a24"/>
+ <path d="M28.8 48.2q3.2 2.2 6.4 0" fill="none" stroke="#161a24" stroke-width="1.6" stroke-linecap="round"/>
+ <rect x="8.5" y="30" width="8" height="13" rx="4" fill="#2dd4bf"/><rect x="47.5" y="30" width="8" height="13" rx="4" fill="#2dd4bf"/>
+</svg></i>Pandi</div>
+  <h1>Tu grupo, tu música y vuestras llamadas, en un solo sitio.</h1>
+  <p>Sin email, sin teléfono y sin cuentas de otras webs. Solo un usuario y una contraseña.</p>
+ </div>
+ <form class="authBox" id="authForm" autocomplete="off">
+  <div class="tabs"><button type="button" id="tabLogin" class="on">Iniciar sesión</button><button type="button" id="tabReg">Crear cuenta</button></div>
+  <label class="fl">Usuario<input id="aUser" maxlength="20" autocomplete="username" spellcheck="false" placeholder="por ejemplo juanenri"></label>
+  <p class="hintline" id="userHint">De 3 a 20 letras minúsculas, números, punto o guion bajo.</p>
+  <label class="fl">Contraseña<div class="pw"><input id="aPass" type="password" autocomplete="current-password" maxlength="128"><button type="button" id="showPw" aria-label="Mostrar contraseña">Ver</button></div></label>
+  <ul class="reqs" id="reqs" hidden>
+   <li id="r1">Al menos 8 caracteres</li><li id="r2">Al menos una letra</li><li id="r3">Al menos un número</li>
+  </ul>
+  <label class="fl" id="pass2Wrap" hidden>Repite la contraseña<input id="aPass2" type="password" autocomplete="new-password" maxlength="128"></label>
+  <label class="chk"><input type="checkbox" id="aRemember" checked> Recordarme en este ordenador</label>
+  <div class="err" id="aErr" role="alert"></div>
+  <button class="btn big" id="aGo" type="submit">Entrar</button>
+  <p class="warn" id="regWarn" hidden><b>Apúntate la contraseña.</b> Pandi no guarda tu email, así que si la olvidas no se puede recuperar la cuenta.</p>
+  <p class="net" id="netAuth">Conectando…</p>
+ </form>
+</div>
+
+<div id="app" hidden>
+ <header>
+  <div class="logo"><i><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+ <path d="M14 32a18 18 0 0 1 36 0" fill="none" stroke="#2dd4bf" stroke-width="4.5" stroke-linecap="round"/>
+ <circle cx="18.5" cy="21" r="7.5" fill="#161a24"/><circle cx="45.5" cy="21" r="7.5" fill="#161a24"/>
+ <ellipse cx="32" cy="36.5" rx="19" ry="17" fill="#fff"/>
+ <ellipse cx="24.6" cy="34.6" rx="5.2" ry="6.6" transform="rotate(32 24.6 34.6)" fill="#161a24"/>
+ <ellipse cx="39.4" cy="34.6" rx="5.2" ry="6.6" transform="rotate(-32 39.4 34.6)" fill="#161a24"/>
+ <circle cx="25.6" cy="33.4" r="1.9" fill="#fff"/><circle cx="38.4" cy="33.4" r="1.9" fill="#fff"/>
+ <path d="M29.2 42.2h5.6a1 1 0 0 1 .7 1.7l-2.8 2.6a1 1 0 0 1-1.4 0l-2.8-2.6a1 1 0 0 1 .7-1.7z" fill="#161a24"/>
+ <path d="M28.8 48.2q3.2 2.2 6.4 0" fill="none" stroke="#161a24" stroke-width="1.6" stroke-linecap="round"/>
+ <rect x="8.5" y="30" width="8" height="13" rx="4" fill="#2dd4bf"/><rect x="47.5" y="30" width="8" height="13" rx="4" fill="#2dd4bf"/>
+</svg></i><span>Pandi</span></div>
+  <button class="nestbtn" id="nestBtn" aria-haspopup="true" aria-expanded="false"></button>
+  <nav class="secs" id="secs" aria-label="Secciones"></nav>
+  <div class="hright">
+   <span class="netdot" id="net" title="Servidores conectados"></span>
+   <button class="stack" id="peopleBtn" aria-label="Ver miembros"></button>
+   <button class="hinv" id="inviteBtn">Invitar</button>
+   <button class="meb" id="editMe" aria-label="Tu perfil"></button>
+  </div>
+ </header>
+ <div class="pop" id="nestMenu" hidden></div>
+ <section id="center">
+  <div class="rooms" id="rooms"></div>
+  <div id="vdock" hidden></div>
+  <div id="msgs"></div>
+  <div id="dj" hidden></div>
+  <div id="typing" aria-live="polite"></div>
+  <form id="send" autocomplete="off"><input id="composer" placeholder="Escribe un mensaje…" maxlength="2000" aria-label="Mensaje"><button class="btn" id="sendBtn">Enviar</button></form>
+ </section>
+ <aside id="right" aria-label="Miembros">
+  <div class="dhead"><h3>Miembros</h3><button id="closePeople" aria-label="Cerrar">✕</button></div>
+  <div class="list" id="people"></div>
+  <div id="miniDJ"></div>
+ </aside>
+ <div class="scrim" id="scrim"></div>
+</div>
+<div id="ov" role="dialog" aria-modal="true"><div class="card" id="ovCard"></div></div>
+<div id="toast" role="status"></div>
+<script src="nv-web.js"></script>
+<script src="vendor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
