@@ -583,7 +583,7 @@ function renderNestMenu() {
   const m = $('#nestMenu'); if (m.hidden) return;
   m.innerHTML = `<div class="plab">Tus pandillas</div>` + (S.myServers.map(gidOf).filter(id => S.G[id]).map(id => { const g = S.G[id], n = g.name || (g.loaded ? 'Pandilla' : 'Cargando…');
     return `<button class="pitem ${id === S.sid ? 'on' : ''}" data-s="${esc(id)}"><b style="background:${colorOf(id)}">${esc(ini(n))}</b><span>${esc(n)}</span>${id !== S.sid && nestUnread(g) ? '<em class="dot"></em>' : ''}${id === S.sid ? '<i>✓</i>' : ''}</button>`; }).join('') || '<p class="note" style="padding:4px 12px">Todavía no estás en ninguna pandilla.</p>') +
-    `${G() ? `<div class="psep"></div><button class="pitem act" id="menuInvite"><b>＋</b><span>Invitar a alguien a «${esc(G().name || 'esta pandilla')}»</span></button>` : ''}<div class="psep"></div><button class="pitem act" id="hNew"><b>+</b><span>Crear una pandilla nueva</span></button><button class="pitem act" id="hJoin"><b>#</b><span>Unirme con un código</span></button>${G() ? `<div class="psep"></div><button class="pitem act danger" id="leaveAsk"><b>↩</b><span>Salir de «${esc(G().name || 'esta pandilla')}»</span></button>` : ''}`;
+    `${G() ? `<div class="psep"></div><button class="pitem act" id="menuInvite"><b>＋</b><span>Invitar a alguien a «${esc(G().name || 'esta pandilla')}»</span></button>` : ''}<div class="psep"></div><button class="pitem act" id="hInstall"><b>↓</b><span>Instalar Pandi (Windows, iPhone, Android)</span></button><div class="psep"></div><button class="pitem act" id="hNew"><b>+</b><span>Crear una pandilla nueva</span></button><button class="pitem act" id="hJoin"><b>#</b><span>Unirme con un código</span></button>${G() ? `<div class="psep"></div><button class="pitem act danger" id="leaveAsk"><b>↩</b><span>Salir de «${esc(G().name || 'esta pandilla')}»</span></button>` : ''}`;
 }
 function openNest() { const m = $('#nestMenu'), r = $('#nestBtn').getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left, innerWidth - 308)) + 'px'; m.hidden = false; $('#nestBtn').setAttribute('aria-expanded', 'true'); renderNestMenu(); }
 function closeNest() { $('#nestMenu').hidden = true; $('#nestBtn').setAttribute('aria-expanded', 'false'); }
@@ -715,6 +715,7 @@ document.addEventListener('click', async e => {
     case 'leaveAsk': closeNest(); leaveAsk(); break;
     case 'editMe': profileModal(); break;
     case 'inviteBtn': showCode(G().code, false); break;
+    case 'hInstall': closeNest(); installModal(); break;
     case 'menuInvite': closeNest(); showCode(G().code, false); break;
     case 'openDJ': S.view = 'dj'; document.body.classList.remove('menu'); renderAll(); break;
     case 'peopleBtn': document.body.classList.toggle('people'); break;
@@ -1064,6 +1065,61 @@ function renderVDock() {
    <button class="ico ${V.deaf ? 'off' : ''}" id="vdDeaf" title="Ensordecer (${esc(keyText(KEYS.deaf))})" aria-label="Ensordecer">${V.deaf ? HEADOFF : HEAD}</button>
    <button class="ico hang" id="vdLeave" title="Salir de la llamada" aria-label="Salir de la llamada">${HANG}</button>`;
 }
+
+/* ================= Instalar Pandi en cada dispositivo ================= */
+const WEB_URL = 'https://enrique03035.github.io/pandi/';
+const WIN_URL = 'https://github.com/enrique03035/pandi/releases/latest/download/Pandi-Windows.zip';
+const PLAT = (() => { const u = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
+  return NV.setKeys ? 'app' : ios ? 'ios' : /Android/.test(u) ? 'android' : /Windows/.test(u) ? 'windows' : 'other'; })();
+const STANDALONE = (() => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } })();
+const IOS_SAFARI = PLAT === 'ios' && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(navigator.userAgent);
+let installEv = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; renderGetApp(); });
+addEventListener('appinstalled', () => { installEv = null; toast('¡Pandi instalada! Ya la tienes en tu pantalla de inicio.'); });
+const SHARE_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+const DEV = {
+  windows: { ico: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10 4.5v7H3zM11 4.3 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z"/></svg>', name: 'Windows' },
+  ios: { ico: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4zM13.9 5c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>', name: 'iPhone y iPad' },
+  android: { ico: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 9h12v8a2 2 0 0 1-2 2h-1v3h-2v-3h-2v3H9v-3H8a2 2 0 0 1-2-2zM4 9.5a1.5 1.5 0 0 1 3 0v5a1.5 1.5 0 0 1-3 0zM17 9.5a1.5 1.5 0 0 1 3 0v5a1.5 1.5 0 0 1-3 0zM7.5 8a4.5 4.5 0 0 1 9 0zM9.6 3.2l1 1.6M14.4 3.2l-1 1.6" /><circle cx="10" cy="6" r=".8" fill="#131722"/><circle cx="14" cy="6" r=".8" fill="#131722"/></svg>', name: 'Android' }
+};
+// Botones en la pantalla de inicio de sesión
+function renderGetApp() {
+  const box = $('#getApp'); if (!box) return;
+  if (PLAT === 'app') { box.innerHTML = ''; return; }
+  const mine = PLAT === 'ios' || PLAT === 'android' ? PLAT : 'windows';
+  const order = [mine, ...['windows', 'ios', 'android'].filter(k => k !== mine)];
+  box.innerHTML = `<p class="gtitle">Instala Pandi${STANDALONE ? ' en tus otros dispositivos' : ''}</p><div class="gbtns">${order.map(k => `<button type="button" class="gbtn ${k === mine && !STANDALONE ? 'main' : ''}" data-inst="${k}">${DEV[k].ico}<span>${DEV[k].name}</span></button>`).join('')}</div>`;
+  box.querySelectorAll('[data-inst]').forEach(b => b.onclick = () => installModal(b.dataset.inst));
+}
+function installModal(focus) {
+  const mine = focus || (PLAT === 'ios' || PLAT === 'android' ? PLAT : 'windows');
+  const here = k => (k === 'ios' && PLAT === 'ios') || (k === 'android' && PLAT === 'android');
+  const body = {
+    windows: `<p>La app completa: voz con atajos que funcionan dentro del juego y Pandi IA en tu propio ordenador.</p>
+      ${PLAT === 'ios' || PLAT === 'android' ? `<p class="note">Ábrelo desde el ordenador: <b>${esc(WEB_URL)}</b></p>` : `<a class="btn ilink" href="${WIN_URL}" target="_blank" rel="noopener">Descargar para Windows (unos 110 MB)</a>`}
+      <ol><li>Descomprime el zip (clic derecho → <b>Extraer todo</b>).</li><li>Abre <b>Pandi.exe</b>.</li><li>Si Windows avisa, pulsa <b>Más información → Ejecutar de todas formas</b>. Sale porque Pandi es nueva y gratuita, no porque tenga nada malo.</li></ol>`,
+    ios: here('ios') && STANDALONE ? `<p class="ok">Ya tienes Pandi instalada en este iPhone.</p>`
+      : here('ios') && !IOS_SAFARI ? `<p>En iPhone solo se puede instalar desde <b>Safari</b>. Copia este enlace y ábrelo en Safari:</p><p class="ilinkt">${esc(WEB_URL)}</p><button class="ghost" id="cpUrl">Copiar enlace</button>`
+      : `${here('ios') ? '' : `<p>Abre este enlace en <b>Safari</b> en el iPhone: <b>${esc(WEB_URL)}</b></p>`}
+      <ol><li>Pulsa el botón <b>Compartir</b> ${SHARE_ICO} (abajo en el iPhone, arriba en el iPad).</li><li>Baja y pulsa <b>Añadir a pantalla de inicio</b>.</li><li>Pulsa <b>Añadir</b>. Te saldrá el panda en tu pantalla de inicio.</li></ol>`,
+    android: here('android') && STANDALONE ? `<p class="ok">Ya tienes Pandi instalada en este móvil.</p>`
+      : here('android') && installEv ? `<p>Se instala como una app más, sin pasar por la Play Store.</p><button class="btn" id="doInstall">Instalar Pandi</button>`
+      : `${here('android') ? '' : `<p>Abre este enlace en <b>Chrome</b> en el móvil: <b>${esc(WEB_URL)}</b></p>`}
+      <ol><li>Pulsa el menú <b>⋮</b> de Chrome (arriba a la derecha).</li><li>Pulsa <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</li><li>Confirma con <b>Instalar</b>.</li></ol>`
+  };
+  const order = [mine, ...['windows', 'ios', 'android'].filter(k => k !== mine)];
+  modal(`<h2>Instalar Pandi</h2><p class="note">Gratis en todos tus dispositivos. Con tu mismo usuario y contraseña verás las mismas pandillas.</p>
+   <div class="itabs">${order.map(k => `<button class="itab ${k === mine ? 'on' : ''}" data-it="${k}">${DEV[k].ico}<span>${DEV[k].name}</span></button>`).join('')}</div>
+   <div class="ibody">${body[mine]}</div>
+   <div class="row"><button class="ghost" id="cpWeb">Copiar enlace para tus amigos</button><button class="btn" id="mNo">Cerrar</button></div>`);
+  modal.closable = true;
+  document.querySelectorAll('[data-it]').forEach(b => b.onclick = () => installModal(b.dataset.it));
+  $('#mNo').onclick = closeModal;
+  const copy = async () => { try { await navigator.clipboard.writeText(WEB_URL); toast('Enlace copiado'); } catch (e) { toast(WEB_URL); } };
+  $('#cpWeb').onclick = copy; const cu = $('#cpUrl'); if (cu) cu.onclick = copy;
+  const di = $('#doInstall'); if (di) di.onclick = async () => { const e = installEv; if (!e) return; e.prompt(); try { const r = await e.userChoice; if (r.outcome === 'accepted') { installEv = null; closeModal(); } } catch (x) {} };
+}
+renderGetApp();
 
 /* ================= Pandi IA (en tu ordenador, sin cuentas ni límites) ================= */
 const AI = { busy: null, phase: '', pct: 0, host: false, wait: null, q: Promise.resolve(), done: new Set() };

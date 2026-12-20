@@ -454,6 +454,25 @@ form#send input:focus{border-color:var(--acc)!important}
 /* Logo de Pandi */
 .logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#ff6f61,#ff9a5a)}
 .logo.big i{width:56px;height:56px;border-radius:15px}
+/* Instalar Pandi */
+.getapp{margin-top:26px}
+.gtitle{font-weight:700;color:#fff;margin:0 0 10px}
+.gbtns{display:flex;flex-wrap:wrap;gap:10px}
+.gbtn{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;font-weight:700}
+.gbtn:hover{background:rgba(255,255,255,.14)}
+.gbtn.main{background:linear-gradient(145deg,#ff6f61,#ff9a5a);border-color:transparent}
+.itabs{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap}
+.itab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 10px;border-radius:12px;background:#0d1017;border:1px solid var(--line);color:#9aa3b8;font-weight:700}
+.itab svg{width:20px;height:20px}
+.itab.on{color:#fff;border-color:#2dd4bf;box-shadow:inset 0 0 0 1px #2dd4bf}
+.ibody{padding:6px 2px}
+.ibody ol{padding-left:20px;margin:10px 0;line-height:1.6}
+.ibody li{margin:4px 0}
+.ilink{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin:6px 0;width:100%}
+.ilinkt{word-break:break-all;font-weight:700;color:#2dd4bf}
+.ibody .ok{color:#34d399;font-weight:700}
+@media(max-width:640px){.itab span{display:none}.getapp{margin-top:16px}}
+.ilink{min-height:50px;border-radius:14px;font-size:16px;padding:0 16px}
 /* Solo versión web: zonas seguras del iPhone (muesca y barra inferior) y teclado */
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 #send{padding-bottom:max(12px,env(safe-area-inset-bottom))}
