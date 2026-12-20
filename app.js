@@ -1067,8 +1067,9 @@ function renderVDock() {
 }
 
 /* ================= Instalar Pandi en cada dispositivo ================= */
-const WEB_URL = 'https://enrique03035.github.io/pandi/';
-const WIN_URL = 'https://github.com/enrique03035/pandi/releases/latest/download/Pandi-Windows.zip';
+const WEB_URL = 'https://enrique03035.github.io/pandi/#instalar';
+// La app de Windows pesa más de lo que GitHub deja por archivo: está en trozos y el navegador los une al descargar
+const WIN_INFO = 'descargas/windows.json';
 const PLAT = (() => { const u = navigator.userAgent || '', ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
   return NV.setKeys ? 'app' : ios ? 'ios' : /Android/.test(u) ? 'android' : /Windows/.test(u) ? 'windows' : 'other'; })();
 const STANDALONE = (() => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } })();
@@ -1096,7 +1097,9 @@ function installModal(focus) {
   const here = k => (k === 'ios' && PLAT === 'ios') || (k === 'android' && PLAT === 'android');
   const body = {
     windows: `<p>La app completa: voz con atajos que funcionan dentro del juego y Pandi IA en tu propio ordenador.</p>
-      ${PLAT === 'ios' || PLAT === 'android' ? `<p class="note">Ábrelo desde el ordenador: <b>${esc(WEB_URL)}</b></p>` : `<a class="btn ilink" href="${WIN_URL}" target="_blank" rel="noopener">Descargar para Windows (unos 110 MB)</a>`}
+      ${PLAT === 'app' ? `<p class="ok">Ya estás usando Pandi para Windows.</p><p class="note">Para instalarla en otro ordenador, abre en él: <b>${esc(WEB_URL)}</b></p>`
+        : PLAT === 'ios' || PLAT === 'android' ? `<p class="note">Ábrelo desde el ordenador: <b>${esc(WEB_URL)}</b></p>`
+        : `<button class="btn ilink" id="winDl">Descargar para Windows (unos 110 MB)</button><div class="dlbar" id="dlBar" hidden><i></i></div><p class="note" id="dlTxt"></p>`}
       <ol><li>Descomprime el zip (clic derecho → <b>Extraer todo</b>).</li><li>Abre <b>Pandi.exe</b>.</li><li>Si Windows avisa, pulsa <b>Más información → Ejecutar de todas formas</b>. Sale porque Pandi es nueva y gratuita, no porque tenga nada malo.</li></ol>`,
     ios: here('ios') && STANDALONE ? `<p class="ok">Ya tienes Pandi instalada en este iPhone.</p>`
       : here('ios') && !IOS_SAFARI ? `<p>En iPhone solo se puede instalar desde <b>Safari</b>. Copia este enlace y ábrelo en Safari:</p><p class="ilinkt">${esc(WEB_URL)}</p><button class="ghost" id="cpUrl">Copiar enlace</button>`
@@ -1117,9 +1120,32 @@ function installModal(focus) {
   $('#mNo').onclick = closeModal;
   const copy = async () => { try { await navigator.clipboard.writeText(WEB_URL); toast('Enlace copiado'); } catch (e) { toast(WEB_URL); } };
   $('#cpWeb').onclick = copy; const cu = $('#cpUrl'); if (cu) cu.onclick = copy;
+  const wd = $('#winDl'); if (wd) wd.onclick = () => winDownload(wd);
   const di = $('#doInstall'); if (di) di.onclick = async () => { const e = installEv; if (!e) return; e.prompt(); try { const r = await e.userChoice; if (r.outcome === 'accepted') { installEv = null; closeModal(); } } catch (x) {} };
 }
+async function winDownload(btn) {
+  if (location.protocol === 'file:' || NV.setKeys) { location.href = WEB_URL; return; }
+  const bar = $('#dlBar'), txt = $('#dlTxt'), set = (pct, t) => { bar.hidden = false; bar.firstElementChild.style.width = pct + '%'; txt.textContent = t; };
+  btn.disabled = true;
+  try {
+    const info = await (await fetch(WIN_INFO, { cache: 'no-store' })).json();
+    const parts = []; let got = 0;
+    for (const name of info.parts) {
+      const r = await fetch('descargas/' + name, { cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status);
+      const rd = r.body.getReader(), chunks = [];
+      for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length; set(Math.floor(got / info.size * 100), `Descargando Pandi ${info.version}: ${Math.floor(got / 1048576)} de ${Math.round(info.size / 1048576)} MB…`); }
+      parts.push(new Blob(chunks));
+    }
+    const zip = new Blob(parts, { type: 'application/zip' });
+    if (zip.size !== info.size) throw new Error('size');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(zip); a.download = 'Pandi-Windows.zip'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    set(100, '¡Listo! Busca Pandi-Windows.zip en tu carpeta de Descargas y sigue los pasos de abajo.');
+  } catch (e) { bar.hidden = true; txt.textContent = 'No se ha podido descargar. Comprueba tu internet y vuelve a probar.'; }
+  btn.disabled = false;
+}
 renderGetApp();
+if (location.hash === '#instalar') setTimeout(() => installModal(), 300);
 
 /* ================= Pandi IA (en tu ordenador, sin cuentas ni límites) ================= */
 const AI = { busy: null, phase: '', pct: 0, host: false, wait: null, q: Promise.resolve(), done: new Set() };

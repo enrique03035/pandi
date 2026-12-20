@@ -473,6 +473,7 @@ form#send input:focus{border-color:var(--acc)!important}
 .ibody .ok{color:#34d399;font-weight:700}
 @media(max-width:640px){.itab span{display:none}.getapp{margin-top:16px}}
 .ilink{min-height:50px;border-radius:14px;font-size:16px;padding:0 16px}
+.dlbar{height:10px;border-radius:99px;background:#0d1017;overflow:hidden;margin:8px 0 2px}.dlbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2dd4bf,#34d399);transition:width .2s}
 /* Solo versión web: zonas seguras del iPhone (muesca y barra inferior) y teclado */
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 #send{padding-bottom:max(12px,env(safe-area-inset-bottom))}
